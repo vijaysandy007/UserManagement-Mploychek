@@ -1,0 +1,80 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h2>Welcome, {{ user.userId }} <span class="role">({{ user.role }})</span></h2>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  @if (loading) {
+    <div class="loading">Loading data...</div>
+  }
+
+  @if (!loading && user.role === 'User') {
+    <section class="user-section">
+      <h3>Your Records</h3>
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (items of records; track items?._id) {
+            <tr>
+              <td>{{ items?._id }}</td>
+              <td>{{ items?.name }}</td>
+              <td>
+                <span class="status" [ngClass]="items?.status">
+                  {{ items?.status }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <!-- Admin Dashboard -->
+  @if (!loading && user.role === 'Admin') {
+    <section class="admin-section">
+      <h3>Manage Users</h3>
+
+      <form [formGroup]="createUserForm" class="create-user-form">
+        <input type="text" placeholder="UserId" formControlName="userId" />
+        <input type="text" placeholder="Name" formControlName="name" />
+        <input type="password" placeholder="Password" formControlName="password" />
+        <select formControlName="role">
+          <option value="User">User</option>
+          <option value="Admin">Admin</option>
+        </select>
+        <button type="button" (click)="createUser()">Create</button>
+      </form>
+
+      <!-- Users Table -->
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>UserId</th>
+            <th>Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (items of users; track items?._id) {
+            <tr>
+              <td>{{ items?._id }}</td>
+              <td>{{ items?.userId }}</td>
+              <td>{{ items?.role }}</td>
+              <td>
+                <button class="delete-btn" (click)="deleteUser(items.userId)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</div>
